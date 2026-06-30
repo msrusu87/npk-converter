@@ -1,0 +1,5 @@
+node_modules/
+*.npk
+*.gguf
+*.log
+.DS_Store
