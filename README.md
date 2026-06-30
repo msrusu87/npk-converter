@@ -70,6 +70,9 @@ tools / RAG use, GPU‑only, fully private.
 
 ## Setting up the free Ornith local agent
 
+Download the model from Hugging Face:
+**<https://huggingface.co/qubitpage/ornith-9b-classic-gguf>**
+
 See **[docs/ORNITH_SETUP.md](docs/ORNITH_SETUP.md)** for the complete guide to
 running **Ornith 9B** as your free, local, default coding agent in Sentinel Coder
 One — both the **Ollama** path (easiest) and the **native NPK** path (no external

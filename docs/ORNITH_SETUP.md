@@ -22,7 +22,9 @@ recommended for agentic work.
 
 1. **Install Ollama** from <https://ollama.com> and start it. It serves on
    `http://127.0.0.1:11434`.
-2. **Get the Ornith 9B GGUF** (Q8 recommended for quality, Q4 for smaller GPUs).
+2. **Get the Ornith 9B GGUF** — download from Hugging Face:
+   **<https://huggingface.co/qubitpage/ornith-9b-classic-gguf>**
+   (`ornith-9b-classic-q8_0.gguf`, ~8.9 GB, Q8 — fits a 12 GB GPU; use a smaller quant for 8 GB).
 3. **Create the model** with the ChatML template + 40K context. Save this as
    `Ornith.Modelfile` and set `FROM` to your GGUF path:
 
