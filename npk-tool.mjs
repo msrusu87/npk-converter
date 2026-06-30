@@ -29,12 +29,18 @@ function pack(payloadPath, outPath) {
     createdAt: new Date().toISOString(),
     engine: "npk-native",
   };
-  let metaBuf = Buffer.from(JSON.stringify(meta), "utf8");
-  meta.payloadOffset = 12 + metaBuf.length;
-  metaBuf = Buffer.from(JSON.stringify(meta), "utf8");
-  // Pad meta so payloadOffset stays exact even if the number's digits grew.
-  meta.payloadOffset = 12 + metaBuf.length;
-  metaBuf = Buffer.from(JSON.stringify(meta).padEnd(metaBuf.length, " "), "utf8");
+  // Stabilize payloadOffset: it equals 12 + meta length, but writing the offset
+  // can change the meta length (more digits). Iterate until it converges so the
+  // stored offset exactly matches where the payload is written.
+  meta.payloadOffset = 0;
+  let metaStr = JSON.stringify(meta);
+  for (let k = 0; k < 8; k++) {
+    const off = 12 + Buffer.byteLength(metaStr, "utf8");
+    if (meta.payloadOffset === off) break;
+    meta.payloadOffset = off;
+    metaStr = JSON.stringify(meta);
+  }
+  const metaBuf = Buffer.from(metaStr, "utf8");
   const head = Buffer.alloc(12);
   head.write("NPK2", 0, "ascii");
   head.writeBigUInt64LE(BigInt(metaBuf.length), 4);
@@ -61,7 +67,10 @@ function readMeta(npkPath) {
   const metaLen = Number(head.readBigUInt64LE(4));
   const metaBuf = Buffer.alloc(metaLen); fs.readSync(fd, metaBuf, 0, metaLen, 12);
   fs.closeSync(fd);
-  return { meta: JSON.parse(metaBuf.toString("utf8")), metaLen };
+  const meta = JSON.parse(metaBuf.toString("utf8"));
+  // Payload always follows the 12-byte header + meta; trust the header length.
+  meta.payloadOffset = 12 + metaLen;
+  return { meta, metaLen };
 }
 
 function info(npkPath) {
